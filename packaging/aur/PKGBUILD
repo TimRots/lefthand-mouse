@@ -1,0 +1,27 @@
+# Maintainer: Tim Rots <tim.rots@protonmail.ch>
+pkgname=lefthand-mouse
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Make one mouse left-handed (swap buttons), per device, on X11 and Wayland"
+arch=('x86_64' 'aarch64')
+url="https://github.com/TimRots/lefthand-mouse"
+license=('MIT')
+depends=('systemd')
+makedepends=('gcc' 'make' 'pandoc')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$pkgname-$pkgver"
+    make VERSION="$pkgver" PREFIX=/usr
+    make man
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make install DESTDIR="$pkgdir" PREFIX=/usr \
+        UNITDIR=/usr/lib/systemd/system \
+        MANDIR=/usr/share/man/man1 \
+        DOCDIR="/usr/share/doc/$pkgname"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

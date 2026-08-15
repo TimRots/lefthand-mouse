@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) VERSION=0.1.0 PREFIX=/usr
+	$(MAKE) man
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=debian/lefthand-mouse PREFIX=/usr \
+	    UNITDIR=/usr/lib/systemd/system \
+	    MANDIR=/usr/share/man/man1 \
+	    DOCDIR=/usr/share/doc/lefthand-mouse

@@ -1,0 +1,11 @@
+# rpmlint configuration for lefthand-mouse (rpmlint 2.x).
+# Pass with: rpmlint -r lefthand-mouse.rpmlintrc … (COPR picks it up next to the spec).
+from rpmlint.filter import addFilter
+
+# Domain terms not in the spell-check dictionary. "builtin" is udev's own name for
+# an internal command (RUN{builtin}="keyboard"), not a misspelling of "built-in".
+addFilter(r"spelling-error .*\b(replug|keymap|uinput|builtin)\b")
+
+# The systemd units are instantiated on demand by udev (never `enable`d), so the
+# %systemd_postun macro expands to a no-op — that is intentional.
+addFilter(r"empty-%postun")

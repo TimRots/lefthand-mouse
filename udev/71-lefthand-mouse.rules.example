@@ -1,0 +1,34 @@
+# Example of /etc/udev/rules.d/71-lefthand-mouse.rules
+#
+# This file is MANAGED BY the `lefthand-mouse` CLI (enable/disable) — shown here
+# for reference only. One delimited block per configured device. Do not edit by
+# hand; use `lefthand-mouse enable/disable`.
+#
+# schema=1
+#
+# Tier T1 (default): the kernel "keyboard" builtin remaps the button scancodes in
+# place. NOTE: it must be RUN{builtin} — IMPORT{builtin} does NOT apply the keymap.
+#
+# >>> lefthand-mouse 046d:c077@pci-0000:00:14.0-usb-0:5.2:1.0 tier=T1 >>>
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", \
+  ENV{ID_VENDOR_ID}=="046d", ENV{ID_MODEL_ID}=="c077", ENV{ID_PATH}=="pci-0000:00:14.0-usb-0:5.2:1.0", \
+  ENV{KEYBOARD_KEY_90001}="btn_right", ENV{KEYBOARD_KEY_90002}="btn_left", \
+  RUN{builtin}="keyboard"
+# <<< lefthand-mouse 046d:c077@pci-0000:00:14.0-usb-0:5.2:1.0 <<<
+#
+# Tier T2 (helper one-shot via systemd) — used when T1's builtin won't apply:
+# >>> lefthand-mouse <id> tier=T2 >>>
+# ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", \
+#   <MATCH>, TAG+="systemd", ENV{SYSTEMD_WANTS}+="lefthand-mouse-oneshot@$kernel.service"
+# <<< lefthand-mouse <id> <<<
+#
+# Tier T3 (uinput daemon) — used when the buttons are not keymap-remappable:
+# >>> lefthand-mouse <id> tier=T3 >>>
+# ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", \
+#   <MATCH>, TAG+="systemd", ENV{SYSTEMD_WANTS}+="lefthand-mouse@$kernel.service"
+# <<< lefthand-mouse <id> <<<
+#
+# <MATCH> is the auto-picked stable matcher, one of:
+#   ENV{ID_SERIAL_SHORT}=="<serial>"                 (real unique serial)
+#   ENV{ID_VENDOR_ID}=="vvvv", ENV{ID_MODEL_ID}=="pppp"   (unique model)
+#   ...the above plus ENV{ID_PATH}=="<port>"         (identical twins → by port)

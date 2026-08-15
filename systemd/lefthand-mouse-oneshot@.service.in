@@ -1,0 +1,25 @@
+[Unit]
+Description=Left-hand mouse: keymap button-swap for %I (tier T2)
+Documentation=man:lefthand-mouse(1)
+# %i is the kernel device name (e.g. event15), supplied by the udev rule via
+# SYSTEMD_WANTS. Bind to the device so the unit is tied to its lifetime.
+BindsTo=dev-input-%i.device
+After=dev-input-%i.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# One EVIOCSKEYCODE swap, then exit. Re-runs automatically on replug/boot because
+# udev re-issues SYSTEMD_WANTS for the device. `lefthand-mouse disable` resets the
+# live keymap itself, so no ExecStop is needed (and the device is gone on unplug).
+ExecStart=@BINDIR@/lefthand-mouse-evdev swap /dev/input/%i
+# Hardening: only needs the input device.
+DevicePolicy=closed
+DeviceAllow=char-input rw
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

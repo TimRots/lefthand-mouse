@@ -1,0 +1,24 @@
+[Unit]
+Description=Left-hand mouse: uinput grab+swap daemon for %I (tier T3)
+Documentation=man:lefthand-mouse(1)
+# Fallback tier for devices whose primary buttons are not keymap-remappable.
+# %i is the kernel device name (e.g. event15), supplied by the udev rule.
+BindsTo=dev-input-%i.device
+After=dev-input-%i.device
+
+[Service]
+Type=simple
+ExecStart=@BINDIR@/lefthand-mouse-evdev daemon /dev/input/%i
+Restart=on-failure
+RestartSec=1
+# Hardening: needs the input device and uinput.
+DevicePolicy=closed
+DeviceAllow=/dev/uinput rw
+DeviceAllow=char-input rw
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

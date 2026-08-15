@@ -1,0 +1,15 @@
+# build artifacts
+/lefthand-mouse-evdev
+*.o
+# generated man page (rebuilt from .md via pandoc at build time)
+/man/lefthand-mouse.1
+# local tooling config
+/.mcp.json
+/.claude/
+# packaging scratch
+/rpmbuild/
+/debian/
+*.rpm
+*.deb
+*.tar.gz
+*.src.rpm

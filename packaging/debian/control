@@ -1,0 +1,21 @@
+Source: lefthand-mouse
+Section: utils
+Priority: optional
+Maintainer: Tim Rots <tim.rots@protonmail.ch>
+Build-Depends: debhelper-compat (= 13), gcc, make, pandoc
+Standards-Version: 4.6.2
+Homepage: https://github.com/TimRots/lefthand-mouse
+Rules-Requires-Root: no
+
+Package: lefthand-mouse
+Architecture: linux-any
+Depends: ${shlibs:Depends}, ${misc:Depends}, systemd, udev
+Description: make one mouse left-handed (swap buttons), per device (X11 and Wayland)
+ lefthand-mouse swaps the left/right buttons of a single chosen pointing device
+ by remapping them in the Linux input core, below the display server. The effect
+ is identical on X11 and every Wayland compositor, applies at the login screen,
+ and survives replug and reboot, while leaving all other pointers untouched.
+ .
+ It picks the lightest working mechanism automatically (udev keyboard-builtin
+ keymap swap, a systemd one-shot, or a uinput grab+swap daemon) and verifies the
+ result.

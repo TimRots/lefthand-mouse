@@ -1,0 +1,18 @@
+lefthand-mouse (0.2.0) unstable; urgency=medium
+
+  * Add "doctor" command: diagnose configured-but-inactive rules and, with --fix,
+    re-point a serial-less mouse that was moved to another USB port.
+  * Add "reapply" command and optional per-device --label.
+  * list/status/doctor and "enable --dry-run" no longer require root for members
+    of the "input" group.
+  * Fix a double-swap when tier escalation followed a half-applied tier.
+  * Write /etc/udev/rules.d/71-lefthand-mouse.rules atomically.
+  * status now prints its data on stdout so it can be piped.
+
+ -- Tim Rots <tim.rots@protonmail.ch>  Sat, 15 Aug 2026 00:00:00 +0000
+
+lefthand-mouse (0.1.0) unstable; urgency=medium
+
+  * Initial release.
+
+ -- Tim Rots <tim.rots@protonmail.ch>  Sat, 20 Jun 2026 00:00:00 +0000

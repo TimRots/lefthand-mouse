@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y gcc make pandoc
+      - run: make
+      - run: make man
+      - run: ./lefthand-mouse-evdev --version
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - run: shellcheck -S warning lefthand-mouse install.sh uninstall.sh tests/unit.sh
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: version agreement across CLI, helper, man page and packaging
+        run: make check-version
+      - name: offline matcher + rule-generation tests
+        run: bash tests/unit.sh
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y gcc make python3-evdev
+      - run: make
+      - run: sudo modprobe uinput || true
+      - name: uinput swap round-trip
+        run: sudo HELPER=./lefthand-mouse-evdev python3 tests/smoke.py
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      # git must be installed BEFORE checkout so it produces a real .git tree
+      # (otherwise actions/checkout API-downloads and 'git archive' below fails).
+      # glibc-langpack-en: rpmlint spell-checks %description under en_US, and without
+      # the langpack the locale fails to load and it reports a specfile-warning.
+      - run: dnf install -y git rpm-build rpmlint gcc make pandoc systemd-rpm-macros glibc-langpack-en
+      - uses: actions/checkout@v5
+      - name: build SRPM+RPM and lint
+        run: |
+          git config --global --add safe.directory "$PWD"
+          ver=$(sed -n 's/^Version:[[:space:]]*//p' lefthand-mouse.spec)
+          git archive --format=tar.gz --prefix="lefthand-mouse-$ver/" -o "lefthand-mouse-$ver.tar.gz" HEAD
+          rpmbuild -bb lefthand-mouse.spec \
+            --define "_sourcedir $PWD" --define "_topdir $PWD/rpmbuild"
+          rpmlint -r lefthand-mouse.rpmlintrc lefthand-mouse.spec rpmbuild/RPMS/*/*.rpm
+
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y build-essential debhelper pandoc
+      - name: build .deb
+        run: |
+          cp -r packaging/debian debian
+          dpkg-buildpackage -us -uc -b
+          ls -l ../lefthand-mouse_*.deb
